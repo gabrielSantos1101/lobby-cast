@@ -3,7 +3,7 @@ import {
 	fetchStreamStartedAt,
 	fetchViewers,
 	getViewerId,
-	getViewerLabel,
+	getViewerName,
 	HEARTBEAT_INTERVAL_MS,
 	markStreamStarted,
 	POLL_INTERVAL_MS,
@@ -32,10 +32,9 @@ export function usePresenceHeartbeat(streamId: string | undefined): void {
 	useEffect(() => {
 		if (!streamId || !presenceEnabled) return;
 		const viewerId = getViewerId();
-		const viewerName = getViewerLabel();
 		let cancelled = false;
 		const beat = () => {
-			if (!cancelled) void sendHeartbeat(streamId, viewerId, viewerName);
+			if (!cancelled) void sendHeartbeat(streamId, viewerId, getViewerName());
 		};
 		beat();
 		const id = setInterval(beat, HEARTBEAT_INTERVAL_MS);

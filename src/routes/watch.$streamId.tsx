@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { StreamPlayer } from "#/components/stream-player";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { ViewerNameField } from "#/components/viewer-name";
 import { getStreamWidths } from "#/lib/stream-layout";
 
 export const Route = createFileRoute("/watch/$streamId")({
@@ -117,6 +118,7 @@ function Watch() {
 			</div>
 
 			<div className="flex gap-2 w-full max-w-7xl">
+				<ViewerNameField />
 				<Input
 					value={newCode}
 					onChange={(e) => setNewCode(e.target.value)}

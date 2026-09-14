@@ -23,6 +23,7 @@ import {
 } from "#/components/ui/select";
 import { Slider } from "#/components/ui/slider";
 import { Toggle } from "#/components/ui/toggle";
+import { ViewerNameField } from "#/components/viewer-name";
 import { formatElapsed, useAudience } from "#/hooks/use-audience";
 import { createSession, pushTracks } from "#/lib/calls";
 import { getStreamWidths } from "#/lib/stream-layout";
@@ -224,7 +225,9 @@ function Share() {
 				mix.micSource = null;
 				mix.micConnected = false;
 			}
-			micStreamRef.current?.getTracks().forEach((t) => t.stop());
+			micStreamRef.current?.getTracks().forEach((t) => {
+				t.stop();
+			});
 			micStreamRef.current = null;
 			setMicEnabled(false);
 		}
@@ -242,7 +245,9 @@ function Share() {
 			mix.sysTrack?.stop();
 			mix.ctx.close();
 		}
-		micStreamRef.current?.getTracks().forEach((t) => t.stop());
+		micStreamRef.current?.getTracks().forEach((t) => {
+			t.stop();
+		});
 		pcRef.current = null;
 		streamRef.current = null;
 		transceiversRef.current = null;
@@ -776,6 +781,8 @@ function Share() {
 						Mic
 					</Toggle>
 					<div className="flex-1" />
+
+					<ViewerNameField />
 
 					<div
 						className="flex items-center gap-3 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800"

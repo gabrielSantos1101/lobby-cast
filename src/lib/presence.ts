@@ -46,7 +46,7 @@ export function getViewerId(): string {
 	}
 }
 
-function randomLabelSuffix(): string {
+function randomSuffix(): string {
 	let out = "";
 	for (let i = 0; i < 4; i++) {
 		out += LABEL_CHARS[Math.floor(Math.random() * LABEL_CHARS.length)];
@@ -54,41 +54,40 @@ function randomLabelSuffix(): string {
 	return out;
 }
 
-function detectOs(): string {
+export function hasViewerName(): boolean {
 	try {
-		const uaData = navigator as Navigator & {
-			userAgentData?: { platform?: string };
-		};
-		const raw = (
-			uaData.userAgentData?.platform ?? navigator.platform ?? navigator.userAgent
-		).toLowerCase();
-		if (raw.includes("win")) return "Windows";
-		if (raw.includes("mac")) return "Mac";
-		if (
-			raw.includes("iphone") ||
-			raw.includes("ipad") ||
-			raw.includes("ios")
-		) {
-			return "iOS";
-		}
-		if (raw.includes("android")) return "Android";
-		if (raw.includes("linux") || raw.includes("cros")) return "Linux";
-		return "PC";
+		return Boolean(localStorage.getItem(VIEWER_NAME_STORAGE_KEY)?.trim());
 	} catch {
-		return "PC";
+		return false;
 	}
 }
 
-export function getViewerLabel(): string {
-	const generate = () => `${detectOs()} · ${randomLabelSuffix()}`;
+export function setViewerName(name: string): string {
+	const clean = name.trim().slice(0, 24);
 	try {
-		const existing = sessionStorage.getItem(VIEWER_NAME_STORAGE_KEY);
-		if (existing) return existing;
-		const label = generate();
-		sessionStorage.setItem(VIEWER_NAME_STORAGE_KEY, label);
-		return label;
+		localStorage.setItem(VIEWER_NAME_STORAGE_KEY, clean);
 	} catch {
-		return generate();
+		// armazenamento indisponível
+	}
+	return clean;
+}
+
+export function getViewerName(): string {
+	try {
+		const stored = localStorage.getItem(VIEWER_NAME_STORAGE_KEY)?.trim();
+		if (stored) return stored;
+	} catch {
+		// armazenamento indisponível
+	}
+	const fallbackKey = `${VIEWER_NAME_STORAGE_KEY}-fallback`;
+	try {
+		const cached = sessionStorage.getItem(fallbackKey);
+		if (cached) return cached;
+		const fallback = `Espectador-${randomSuffix()}`;
+		sessionStorage.setItem(fallbackKey, fallback);
+		return fallback;
+	} catch {
+		return `Espectador-${randomSuffix()}`;
 	}
 }
 
