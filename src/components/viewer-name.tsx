@@ -1,5 +1,10 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import { getViewerName, setViewerName } from "#/lib/presence";
 
 export function ViewerNameField({ className }: { className?: string }) {
@@ -29,15 +34,17 @@ export function ViewerNameField({ className }: { className?: string }) {
 	}
 
 	return (
-		<button
-			type="button"
-			onClick={() => setEditing(true)}
-			title="Clique para editar seu nome"
-			className={`flex items-center gap-1.5 rounded-full bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 focus-visible:outline-none focus-visible:border-emerald-500 ${className ?? ""}`}
-		>
-			<span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-			<span className="truncate max-w-28">{name}</span>
-			<Pencil size={12} className="text-zinc-500 shrink-0" />
-		</button>
+		<Tooltip>
+			<TooltipTrigger
+				type="button"
+				onClick={() => setEditing(true)}
+				className={`flex items-center gap-1.5 rounded-full bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 focus-visible:outline-none focus-visible:border-emerald-500 ${className ?? ""}`}
+			>
+				<span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+				<span className="truncate max-w-28">{name}</span>
+				<Pencil size={12} className="text-zinc-500 shrink-0" />
+			</TooltipTrigger>
+			<TooltipContent>Clique para editar seu nome</TooltipContent>
+		</Tooltip>
 	);
 }

@@ -23,6 +23,7 @@ import {
 } from "#/components/ui/select";
 import { Slider } from "#/components/ui/slider";
 import { Toggle } from "#/components/ui/toggle";
+import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip";
 import { ViewerNameField } from "#/components/viewer-name";
 import { formatElapsed, useAudience } from "#/hooks/use-audience";
 import { createSession, pushTracks } from "#/lib/calls";
@@ -753,13 +754,20 @@ function Share() {
 					</Button>
 
 					{audioWarning && (
-						<div
-							className="flex items-center gap-1.5 text-xs text-amber-400"
-							title="O Firefox pode não disponibilizar áudio do sistema ao compartilhar tela. Use o mic como fallback."
-						>
-							<AlertTriangle size={14} />
-							Sem áudio
-						</div>
+						<Tooltip>
+							<TooltipTrigger
+								render={
+									<div className="flex items-center gap-1.5 text-xs text-amber-400" />
+								}
+							>
+								<AlertTriangle size={14} />
+								Sem áudio
+							</TooltipTrigger>
+							<TooltipContent className="text-center">
+								O Firefox pode não disponibilizar áudio do sistema ao compartilhar
+								tela. Use o mic como fallback.
+							</TooltipContent>
+						</Tooltip>
 					)}
 					<Toggle
 						pressed={!audioEnabled}
@@ -784,38 +792,53 @@ function Share() {
 
 					<ViewerNameField />
 
-					<div
-						className="flex items-center gap-3 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800"
-						title={
-							viewerCount === null
-								? "Configure o Supabase para ver espectadores ao vivo"
-								: "Espectadores ao vivo"
-						}
-					>
+					<div className="flex items-center gap-3 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800">
 						<span className="flex items-center gap-1.5 text-xs text-zinc-300">
 							<span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
 							{formatElapsed(elapsedMs)}
 						</span>
-						{viewerCount !== null && (
-							<span className="relative group flex items-center gap-1.5 text-xs text-zinc-300">
-								<Eye size={14} className="text-emerald-400" />
-								{viewerCount} assistindo
-								{viewerCount > 0 && (
-									<span className="pointer-events-none absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-50 hidden group-hover:block min-w-max max-w-64 rounded-lg border border-zinc-700 bg-zinc-900/95 px-3 py-2 shadow-xl">
+						{viewerCount === null ? (
+							<Tooltip>
+								<TooltipTrigger
+									render={
+										<span className="flex items-center gap-1.5 text-xs text-zinc-300" />
+									}
+								>
+									<Eye size={14} className="text-emerald-400" />
+									Indisponível
+								</TooltipTrigger>
+								<TooltipContent>
+									Configure o Supabase para ver espectadores ao vivo
+								</TooltipContent>
+							</Tooltip>
+						) : (
+							<Tooltip>
+								<TooltipTrigger
+									render={
+										<span className="flex items-center gap-1.5 text-xs text-zinc-300 cursor-default" />
+									}
+								>
+									<Eye size={14} className="text-emerald-400" />
+									{viewerCount} assistindo
+								</TooltipTrigger>
+								<TooltipContent className="w-fit">
+									{viewerCount > 0 ? (
 										<span className="block max-h-48 overflow-y-auto space-y-1">
 											{viewers.map((v) => (
 												<span
 													key={v.viewerId}
-													className="flex items-center gap-1.5 text-xs text-zinc-200"
+													className="flex items-center gap-1.5 text-xs"
 												>
 													<span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
 													<span className="truncate">{v.viewerName}</span>
 												</span>
 											))}
 										</span>
-									</span>
-								)}
-							</span>
+									) : (
+										"Espectadores ao vivo"
+									)}
+								</TooltipContent>
+							</Tooltip>
 						)}
 					</div>
 
