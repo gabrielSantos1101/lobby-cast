@@ -8,6 +8,14 @@ const PRESENCE_TTL_MS = 30_000;
 const CLEANUP_AFTER_MS = 5 * 60_000;
 const CLEANUP_EVERY_N_POLLS = 12;
 const VIEWER_ID_STORAGE_KEY = "lobby-cast-viewer-id";
+const VIEWER_NAME_STORAGE_KEY = "lobby-cast-viewer-name";
+const LABEL_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+export type PresenceViewer = {
+	viewerId: string;
+	viewerName: string;
+	lastSeen: number;
+};
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as
@@ -38,15 +46,63 @@ export function getViewerId(): string {
 	}
 }
 
+function randomLabelSuffix(): string {
+	let out = "";
+	for (let i = 0; i < 4; i++) {
+		out += LABEL_CHARS[Math.floor(Math.random() * LABEL_CHARS.length)];
+	}
+	return out;
+}
+
+function detectOs(): string {
+	try {
+		const uaData = navigator as Navigator & {
+			userAgentData?: { platform?: string };
+		};
+		const raw = (
+			uaData.userAgentData?.platform ?? navigator.platform ?? navigator.userAgent
+		).toLowerCase();
+		if (raw.includes("win")) return "Windows";
+		if (raw.includes("mac")) return "Mac";
+		if (
+			raw.includes("iphone") ||
+			raw.includes("ipad") ||
+			raw.includes("ios")
+		) {
+			return "iOS";
+		}
+		if (raw.includes("android")) return "Android";
+		if (raw.includes("linux") || raw.includes("cros")) return "Linux";
+		return "PC";
+	} catch {
+		return "PC";
+	}
+}
+
+export function getViewerLabel(): string {
+	const generate = () => `${detectOs()} · ${randomLabelSuffix()}`;
+	try {
+		const existing = sessionStorage.getItem(VIEWER_NAME_STORAGE_KEY);
+		if (existing) return existing;
+		const label = generate();
+		sessionStorage.setItem(VIEWER_NAME_STORAGE_KEY, label);
+		return label;
+	} catch {
+		return generate();
+	}
+}
+
 export async function sendHeartbeat(
 	streamId: string,
 	viewerId: string,
+	viewerName: string,
 ): Promise<void> {
 	const sb = getClient();
 	if (!sb) return;
 	const { error } = await sb.from("presence").upsert({
 		stream_id: streamId,
 		viewer_id: viewerId,
+		viewer_name: viewerName,
 		last_seen: Date.now(),
 	});
 	if (error) {
@@ -101,9 +157,9 @@ async function cleanupStalePresence(): Promise<void> {
 
 let pollCounter = 0;
 
-export async function fetchViewerCount(
+export async function fetchViewers(
 	streamId: string,
-): Promise<number | null> {
+): Promise<PresenceViewer[] | null> {
 	const sb = getClient();
 	if (!sb) return null;
 	pollCounter++;
@@ -111,16 +167,21 @@ export async function fetchViewerCount(
 		void cleanupStalePresence();
 	}
 	const cutoff = Date.now() - PRESENCE_TTL_MS;
-	const { count, error } = await sb
+	const { data, error } = await sb
 		.from("presence")
-		.select("*", { count: "exact", head: true })
+		.select("viewer_id, viewer_name, last_seen")
 		.eq("stream_id", streamId)
-		.gt("last_seen", cutoff);
+		.gt("last_seen", cutoff)
+		.order("last_seen", { ascending: true });
 	if (error) {
-		console.warn("[presence] contagem falhou", error.message);
+		console.warn("[presence] listagem falhou", error.message);
 		return null;
 	}
-	return count ?? 0;
+	return (data ?? []).map((row) => ({
+		viewerId: row.viewer_id,
+		viewerName: row.viewer_name ?? "Desconhecido",
+		lastSeen: row.last_seen,
+	}));
 }
 
 export async function markStreamStarted(streamId: string): Promise<void> {

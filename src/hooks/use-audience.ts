@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
 	fetchStreamStartedAt,
-	fetchViewerCount,
+	fetchViewers,
 	getViewerId,
+	getViewerLabel,
 	HEARTBEAT_INTERVAL_MS,
 	markStreamStarted,
 	POLL_INTERVAL_MS,
+	type PresenceViewer,
 	playJoinSound,
 	playLeaveSound,
 	presenceEnabled,
@@ -30,9 +32,10 @@ export function usePresenceHeartbeat(streamId: string | undefined): void {
 	useEffect(() => {
 		if (!streamId || !presenceEnabled) return;
 		const viewerId = getViewerId();
+		const viewerName = getViewerLabel();
 		let cancelled = false;
 		const beat = () => {
-			if (!cancelled) void sendHeartbeat(streamId, viewerId);
+			if (!cancelled) void sendHeartbeat(streamId, viewerId, viewerName);
 		};
 		beat();
 		const id = setInterval(beat, HEARTBEAT_INTERVAL_MS);
@@ -49,6 +52,7 @@ export function usePresenceHeartbeat(streamId: string | undefined): void {
 
 export function useAudience(streamCode: string | null) {
 	const [viewerCount, setViewerCount] = useState<number | null>(null);
+	const [viewers, setViewers] = useState<PresenceViewer[]>([]);
 	const [elapsedMs, setElapsedMs] = useState(0);
 	const lastCountRef = useRef<number | null>(null);
 	const lastSoundAtRef = useRef(0);
@@ -56,6 +60,7 @@ export function useAudience(streamCode: string | null) {
 	useEffect(() => {
 		if (!streamCode || !presenceEnabled) {
 			setViewerCount(null);
+			setViewers([]);
 			lastCountRef.current = null;
 			return;
 		}
@@ -64,9 +69,11 @@ export function useAudience(streamCode: string | null) {
 		void markStreamStarted(streamCode);
 
 		const poll = async () => {
-			const next = await fetchViewerCount(streamCode);
-			if (cancelled || next === null) return;
+			const nextList = await fetchViewers(streamCode);
+			if (cancelled || nextList === null) return;
+			const next = nextList.length;
 			setViewerCount(next);
+			setViewers(nextList);
 			const prev = lastCountRef.current;
 			lastCountRef.current = next;
 			const now = Date.now();
@@ -105,26 +112,29 @@ export function useAudience(streamCode: string | null) {
 		return () => clearInterval(id);
 	}, [streamCode]);
 
-	return { viewerCount, elapsedMs };
+	return { viewers, viewerCount, elapsedMs };
 }
 
 export function useStreamStatus(streamId: string | undefined) {
 	const [viewerCount, setViewerCount] = useState<number | null>(null);
+	const [viewers, setViewers] = useState<PresenceViewer[]>([]);
 	const [startedAt, setStartedAt] = useState<number | null>(null);
 	const [now, setNow] = useState(() => Date.now());
 
 	useEffect(() => {
 		if (!streamId || !presenceEnabled) {
 			setViewerCount(null);
+			setViewers([]);
 			setStartedAt(null);
 			return;
 		}
 		let cancelled = false;
 
 		const poll = async () => {
-			const count = await fetchViewerCount(streamId);
-			if (!cancelled && count !== null) {
-				setViewerCount(count);
+			const list = await fetchViewers(streamId);
+			if (!cancelled && list !== null) {
+				setViewers(list);
+				setViewerCount(list.length);
 			}
 			const at = await fetchStreamStartedAt(streamId);
 			if (!cancelled && at !== null) {
@@ -148,5 +158,5 @@ export function useStreamStatus(streamId: string | undefined) {
 
 	const elapsedMs = startedAt !== null ? Math.max(0, now - startedAt) : null;
 
-	return { viewerCount, elapsedMs };
+	return { viewers, viewerCount, elapsedMs };
 }

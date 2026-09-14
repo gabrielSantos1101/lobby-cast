@@ -4,9 +4,13 @@
 create table if not exists public.presence (
 	stream_id text not null,
 	viewer_id text not null,
+	viewer_name text,
 	last_seen bigint not null,
 	primary key (stream_id, viewer_id)
 );
+
+-- Migração para instalações que já criaram a tabela antes da coluna viewer_name
+alter table public.presence add column if not exists viewer_name text;
 
 create index if not exists presence_stream_seen_idx
 	on public.presence (stream_id, last_seen);

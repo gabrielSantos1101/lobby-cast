@@ -9,7 +9,7 @@ import {
 	Volume2,
 	VolumeX,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Draggable } from "#/components/draggable";
 import { StreamPlayer } from "#/components/stream-player";
 import { Button } from "#/components/ui/button";
@@ -104,7 +104,9 @@ function Share() {
 	const [micEnabled, setMicEnabled] = useState(false);
 
 	const watchingOthers = watchIds.length > 0;
-	const { viewerCount, elapsedMs } = useAudience(sharing ? streamCode : null);
+	const { viewers, viewerCount, elapsedMs } = useAudience(
+		sharing ? streamCode : null,
+	);
 
 	const syncVideoRef = useCallback((node: HTMLVideoElement | null) => {
 		(videoRef as React.MutableRefObject<HTMLVideoElement | null>).current =
@@ -788,9 +790,24 @@ function Share() {
 							{formatElapsed(elapsedMs)}
 						</span>
 						{viewerCount !== null && (
-							<span className="flex items-center gap-1.5 text-xs text-zinc-300">
+							<span className="relative group flex items-center gap-1.5 text-xs text-zinc-300">
 								<Eye size={14} className="text-emerald-400" />
 								{viewerCount} assistindo
+								{viewerCount > 0 && (
+									<span className="pointer-events-none absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-50 hidden group-hover:block min-w-max max-w-64 rounded-lg border border-zinc-700 bg-zinc-900/95 px-3 py-2 shadow-xl">
+										<span className="block max-h-48 overflow-y-auto space-y-1">
+											{viewers.map((v) => (
+												<span
+													key={v.viewerId}
+													className="flex items-center gap-1.5 text-xs text-zinc-200"
+												>
+													<span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+													<span className="truncate">{v.viewerName}</span>
+												</span>
+											))}
+										</span>
+									</span>
+								)}
 							</span>
 						)}
 					</div>
