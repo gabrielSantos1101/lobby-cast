@@ -27,24 +27,7 @@ Funciona por heartbeat: cada espectador avisa o Supabase a cada 10s, o transmiss
 
 ## Arquitetura
 
-```
-┌─────────────┐         ┌──────────────────┐         ┌─────────────┐
-│  Transmissor │◄───────►│ Cloudflare Calls │◄───────►│  Espectador  │
-│  (browser)   │  WebRTC │  (signaling +    │  WebRTC │  (browser)   │
-│              │         │   TURN relay)    │         │              │
-└──────┬──────┘         └──────────────────┘         └──────┬──────┘
-       │                                                     │
-       │  getDisplayMedia()                                  │
-       │  (tela + áudio do sistema)                          │
-       │                                                     │
-       ▼                                                     ▼
-  ┌─────────┐                                          ┌─────────┐
-  │  Vite + │  Server Functions (signaling)             │  Vite + │
-  │  Nitro  │◄────────────────────────────────────────►│  Nitro  │
-  └─────────┘   POST /sessions/new                     └─────────┘
-                POST /sessions/:id/tracks/new
-                PUT  /sessions/:id/renegotiate
-```
+[![Architecture diagram of gabrielsantos1101/lobby-cast](https://gitdiagram.com/gabrielsantos1101/lobby-cast/diagram.png)](https://gitdiagram.com/gabrielsantos1101/lobby-cast?utm_source=readme&utm_medium=picture)
 
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/gabrielsantos1101/lobby-cast?utm_source=readme&utm_medium=badge)
 
