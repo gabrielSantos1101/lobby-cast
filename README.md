@@ -46,6 +46,8 @@ Funciona por heartbeat: cada espectador avisa o Supabase a cada 10s, o transmiss
                 PUT  /sessions/:id/renegotiate
 ```
 
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/gabrielsantos1101/lobby-cast?utm_source=readme&utm_medium=badge)
+
 ### Camadas
 
 | Camada | Responsabilidade |
